@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABay Market - Refurbished Phones & Tools</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Model Viewer -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/v3.5.0/model-viewer.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        
+        .product-card { 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: fadeInUp 0.7s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+        }
+        .product-card:hover { 
+            transform: translateY(-16px) scale(1.03) rotate(1.5deg); 
+            box-shadow: 0 35px 60px -12px rgb(16 185 129 / 0.4);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Advanced Image Hover */
+        .product-image-container {
+            position: relative;
+            overflow: hidden;
+        }
+        .product-image-container img {
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .product-image-container:hover img {
+            transform: scale(1.15) rotate(3deg);
+        }
+        
+        .glass { 
+            background: rgba(255,255,255,0.05); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background: linear-gradient(to right, #10b981, #34d399);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover:after { width: 100%; }
+        
+        .cart-item { 
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); 
+        }
+        
+        /* Button shine effect */
+        .shine-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .shine-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255,255,255,0.4),
+                transparent
+            );
+            transition: 0.7s;
+        }
+        .shine-btn:hover::after {
+            left: 250%;
+        }
+
+        /* Modal entrance */
+        #product-modal > div {
+            animation: modalPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* New: Category card hover pulse + lift */
+        .category-card {
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .category-card:hover {
+            transform: translateY(-12px) scale(1.05);
+            box-shadow: 0 30px 60px -15px rgb(16 185 129 / 0.5);
+        }
+
+        /* Floating elements animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .float-anim { animation: float 4s ease-in-out infinite; }
+        @keyframes modalPop {
+            from { transform: scale(0.7) translateY(50px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 1.2s ease-out forwards;
+        }
+
+        /* SUPER ANIMATIONS */
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgb(16 185 129 / 0.5); }
+            50% { box-shadow: 0 0 60px rgb(16 185 129 / 0.9); }
+        }
+        
+        .premium-glow {
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(1deg); }
+        }
+
+        .product-card {
+            animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        .super-hover:hover {
+            animation: cardFloat 0.6s ease-in-out;
+        }
+
+        /* Parallax-like hero */
+        .hero-bg {
+            background-attachment: fixed;
+        }
+
+        /* Particle-ready confetti container */
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <!-- Navbar -->
+    <nav class="bg-black border-b border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1">
+                    <div class="w-9 h-9 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-2xl flex items-center justify-center text-black font-black text-3xl shadow-xl border border-emerald-300">A</div>
+                    <span class="text-emerald-400 text-xl font-bold">Bay</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-bold tracking-tight">ABay Market</span>
+                    <span class="text-emerald-400 text-sm block -mt-1">Refurbished Phones • Tools • Marketplace</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-8">
+                <a href="#" onclick="navigateTo('shop')" class="hover:text-emerald-400 transition-colors">Shop</a>
+                <a href="#" onclick="navigateTo('categories')" class="hover:text-emerald-400 transition-colors">Categories</a>
+                <a href="#" onclick="showCart()" class="flex items-center gap-2 hover:text-emerald-400 transition-colors">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count" class="bg-emerald-500 text-xs px-2 py-0.5 rounded-full">0</span>
+                </a>
+                <button onclick="showAdminLogin()" class="bg-zinc-800 hover:bg-zinc-700 px-5 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-user-shield"></i> Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero-bg py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(at_top_right,#10b981_0%,transparent_50%)] opacity-30"></div>
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+            <div>
+                <div class="inline-flex items-center glass px-6 py-2 rounded-3xl text-sm mb-6 border border-emerald-500/30">
+                    <i class="fas fa-check-circle mr-2 text-emerald-400"></i> 
+                    <span class="text-emerald-400 font-medium">Certified Refurbished • 1 Year Warranty • Free Shipping</span>
+                </div>
+                <h1 class="text-7xl font-bold leading-none tracking-tighter mb-6 animate-fade-in">Premium<br>Refurbished<br><span class="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Gear</span></h1>
+                <p class="text-2xl text-zinc-300 mb-10 max-w-md">iPhones • Samsung • Motorola • Apple Watches • iPads • Apple TV • Speakers • Pro Power Tools.<br>Like new. Inspected. Guaranteed.</p>
+                <div class="flex gap-4">
+                    <button onclick="navigateTo('shop')" class="bg-emerald-500 hover:bg-emerald-600 px-10 py-4 rounded-3xl text-xl font-semibold flex items-center gap-3 shadow-xl shadow-emerald-500/30 transition-all hover:scale-105">
+                        Shop Now <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button onclick="filterCategory('tools')" class="border border-white/30 hover:bg-white/10 px-8 py-4 rounded-3xl text-xl font-medium transition-all">Browse Tools</button>
+                </div>
+            </div>
+            <div class="hidden md:block relative">
+                <img src="/home/workdir/artifacts/searched_images/w6Fbb.jpg" alt="Premium Refurbished Gear" class="rounded-[3rem] shadow-2xl shadow-emerald-500/20 ring-1 ring-white/10">
+                <div class="absolute -bottom-6 -right-6 bg-zinc-900/90 backdrop-blur-xl p-6 rounded-3xl border border-emerald-400/30">
+                    <div class="flex items-center gap-4">
+                        <div class="text-emerald-400 text-4xl">★</div>
+                        <div>
+                            <div class="font-semibold">4.98 • 1,247 reviews</div>
+                            <div class="text-sm text-zinc-400">Trusted by thousands</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories -->
+    <div id="categories-section" class="max-w-7xl mx-auto px-6 py-16">
+        <h2 class="text-4xl font-bold text-center mb-12">Shop by Category</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div onclick="filterCategory('iphone')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/dALsW.jpg" alt="iPhone" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Refurbished iPhones</h3>
+                <p class="text-zinc-400">Latest models, unlocked</p>
+            </div>
+            <div onclick="filterCategory('samsung')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/53Gf3.jpg" alt="Samsung" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Samsung Galaxy</h3>
+                <p class="text-zinc-400">Flagship performance</p>
+            </div>
+            <div onclick="filterCategory('motorola')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/bKFmk.jpg" alt="Motorola" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Motorola Phones</h3>
+                <p class="text-zinc-400">Reliable & affordable</p>
+            </div>
+            <div onclick="filterCategory('tools')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/zJdxf.jpg" alt="Tools" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Power Tools</h3>
+                <p class="text-zinc-400">Pro-grade refurbished</p>
+            </div>
+            <div onclick="filterCategory('google')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/LLrqM.jpg" alt="Google Pixel" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Google Pixel</h3>
+                <p class="text-zinc-400">Pure Android experience</p>
+            </div>
+            <div onclick="filterCategory('ipad')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/xxc9W.jpg" alt="iPad" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Refurbished iPads</h3>
+                <p class="text-zinc-400">Pro models & Air</p>
+            </div>
+            <div onclick="filterCategory('samsung-tablet')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/IyAyO.jpg" alt="Samsung Tablet" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Samsung Tablets</h3>
+                <p class="text-zinc-400">Galaxy Tab series</p>
+            </div>
+            <div onclick="filterCategory('apple-watch')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/RX42u.jpg" alt="Apple Watch" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Refurbished Apple Watches</h3>
+                <p class="text-zinc-400">Series 9, Ultra & SE</p>
+            </div>
+            <div onclick="filterCategory('samsung-watch')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/EGq6o.jpg" alt="Samsung Watch" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Samsung Galaxy Watches</h3>
+                <p class="text-zinc-400">Galaxy Watch 6 & 7 series</p>
+            </div>
+            <!-- New Apple Speakers Category -->
+            <div onclick="filterCategory('apple-speaker')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/ML0Bz.jpg" alt="Apple HomePod" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Apple Speakers</h3>
+                <p class="text-zinc-400">HomePod & HomePod mini</p>
+            </div>
+            <!-- New Apple TV Category -->
+            <div onclick="filterCategory('apple-tv')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/UYs9c.jpg" alt="Apple TV" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Apple TV Devices</h3>
+                <p class="text-zinc-400">4K Streaming Boxes</p>
+            </div>
+            <!-- New Google Nest Category -->
+            <div onclick="filterCategory('google-nest')" class="category-card bg-zinc-900 rounded-3xl p-8 cursor-pointer hover:bg-zinc-800 transition-all group">
+                <div class="h-48 flex items-center justify-center bg-zinc-800 rounded-2xl mb-6">
+                    <img src="/home/workdir/artifacts/searched_images/SsQbm.jpg" alt="Google Nest" class="h-40 object-contain group-hover:scale-105 transition">
+                </div>
+                <h3 class="text-2xl font-semibold">Google Nest Devices</h3>
+                <p class="text-zinc-400">Smart Home & Security</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Section -->
+    <div id="shop-section" class="max-w-7xl mx-auto px-6 py-16 bg-zinc-900">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-4xl font-bold">All Products</h2>
+            <div class="flex gap-4">
+                <input id="search-input" type="text" placeholder="Search products..." 
+                       onkeyup="if(event.key === 'Enter') searchProducts()" 
+                       class="bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-3 w-80 focus:outline-none focus:border-emerald-500">
+                <button onclick="searchProducts()" class="bg-emerald-500 px-8 py-3 rounded-2xl">Search</button>
+            </div>
+        </div>
+
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            <!-- Products populated by JS -->
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
+        <div class="bg-zinc-900 rounded-3xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-auto">
+            <div class="p-8">
+                <button onclick="closeModal()" class="float-right text-3xl text-zinc-400 hover:text-white">&times;</button>
+                <div id="modal-content" class="pt-8"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="hidden fixed right-0 top-0 h-full w-96 bg-zinc-900 border-l border-zinc-700 shadow-2xl z-[200] transform translate-x-full transition-all">
+        <div class="p-6 h-full flex flex-col">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-2xl font-semibold">Your Cart</h3>
+                <button onclick="hideCart()" class="text-3xl">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-auto"></div>
+            <div class="border-t border-zinc-700 pt-6 mt-auto">
+                <div class="flex justify-between text-xl mb-6">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button onclick="checkout()" class="shine-btn w-full bg-emerald-500 hover:bg-emerald-600 py-4 rounded-2xl text-lg font-semibold">Proceed to Checkout</button>
+                <button onclick="hideCart()" class="w-full mt-3 text-zinc-400 hover:text-white">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
+        <div class="bg-zinc-900 rounded-3xl p-10 w-full max-w-md">
+            <h2 class="text-3xl font-bold mb-8 text-center">Admin Portal</h2>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-2">Username</label>
+                    <input id="admin-username" value="admin" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-4 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-2">Password</label>
+                    <input id="admin-password" type="password" value="admin123" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-6 py-4 focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="loginAdmin()" class="w-full bg-emerald-500 hover:bg-emerald-600 py-4 rounded-2xl text-lg font-semibold">Login to Dashboard</button>
+            </div>
+            <button onclick="hideAdminModal()" class="mt-6 text-zinc-400 hover:text-white w-full">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden fixed inset-0 bg-zinc-950 z-[300] overflow-auto">
+        <div class="max-w-7xl mx-auto p-8">
+            <div class="flex justify-between items-center mb-12">
+                <div class="flex items-center gap-4">
+                    <i class="fas fa-user-shield text-4xl text-emerald-400"></i>
+                    <div>
+                        <h1 class="text-4xl font-bold">Admin Dashboard</h1>
+                        <p class="text-zinc-400">ABay Market Admin • Track Sales & Inventory</p>
+                    </div>
+                </div>
+                <button onclick="logoutAdmin()" class="bg-red-500/10 text-red-400 px-6 py-3 rounded-2xl hover:bg-red-500/20">Logout</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-zinc-700 mb-8 bg-zinc-900/50 rounded-3xl p-1 w-fit">
+                <button onclick="switchTab(0)" id="tab-sales" class="tab-button px-8 py-4 text-lg font-medium rounded-3xl transition-all">Sales Overview</button>
+                <button onclick="switchTab(1)" id="tab-inventory" class="tab-button px-8 py-4 text-lg font-medium rounded-3xl transition-all">Inventory Management</button>
+            </div>
+
+            <!-- Sales Content -->
+            <div id="sales-content">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-zinc-900 rounded-3xl p-8">
+                        <div class="text-emerald-400 text-sm font-medium">TODAY'S SALES</div>
+                        <div id="today-sales" class="text-6xl font-bold mt-2">$2,847</div>
+                    </div>
+                    <div class="bg-zinc-900 rounded-3xl p-8">
+                        <div class="text-emerald-400 text-sm font-medium">TOTAL ORDERS</div>
+                        <div id="total-orders" class="text-6xl font-bold mt-2">142</div>
+                    </div>
+                    <div class="bg-zinc-900 rounded-3xl p-8">
+                        <div class="text-emerald-400 text-sm font-medium">AVG. ORDER</div>
+                        <div id="avg-order" class="text-6xl font-bold mt-2">$312</div>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl font-semibold mb-6">Recent Sales</h2>
+                <div id="sales-table" class="bg-zinc-900 rounded-3xl overflow-hidden">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Inventory Content -->
+            <div id="inventory-content" class="hidden">
+                <h2 class="text-2xl font-semibold mb-6">Inventory Management</h2>
+                <div id="inventory-table" class="bg-zinc-900 rounded-3xl overflow-hidden">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <button onclick="logoutAdmin()" class="mt-12 bg-zinc-800 hover:bg-zinc-700 px-8 py-4 rounded-2xl">Back to Store</button>
+        </div>
+    </div>
+
+    <footer class="bg-black py-16 border-t border-zinc-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-2xl flex items-center justify-center text-black font-black text-3xl shadow-xl border border-emerald-300">A</div>
+                    <span class="text-emerald-400 text-xl font-bold">Bay</span>
+                    <span class="text-2xl font-bold tracking-tight text-white">Market</span>
+                </div>
+                
+                <!-- Matching Social Media Icons -->
+                <div class="flex gap-6 text-3xl text-zinc-400">
+                    <a href="#" onclick="window.open('https://facebook.com/abaymarket','_blank')" class="hover:text-emerald-400 transition-all hover:scale-110"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" onclick="window.open('https://instagram.com/abaymarket','_blank')" class="hover:text-emerald-400 transition-all hover:scale-110"><i class="fab fa-instagram"></i></a>
+                    <a href="#" onclick="window.open('https://x.com/abaymarket','_blank')" class="hover:text-emerald-400 transition-all hover:scale-110"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#" onclick="window.open('https://tiktok.com/@abaymarket','_blank')" class="hover:text-emerald-400 transition-all hover:scale-110"><i class="fab fa-tiktok"></i></a>
+                    <a href="#" onclick="window.open('https://linkedin.com/company/abaymarket','_blank')" class="hover:text-emerald-400 transition-all hover:scale-110"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                
+                <div class="text-center text-zinc-500">
+                    <p>&copy; 2026 ABay Market. Demo e-commerce website built with ❤️</p>
+                    <p class="mt-1 text-xs">Admin: username "admin" / password "admin123"</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample Products with SKU codes
+        let products = [
+            {
+                id: 1,
+                name: "iPhone 14 Pro Max A2651 256GB",
+                sku: "IPH-14PM-256-A2651",
+                category: "iphone",
+                price: 799,
+                image: "/home/workdir/artifacts/searched_images/dALsW.jpg",
+                desc: "Space Black • Excellent Condition • Unlocked",
+                stock: 12
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S23 Ultra SM-S918U 512GB",
+                sku: "SAM-S23U-512-S918U",
+                category: "samsung",
+                price: 899,
+                image: "/home/workdir/artifacts/searched_images/53Gf3.jpg",
+                desc: "Phantom Black • Like New • Unlocked",
+                stock: 8
+            },
+            {
+                id: 3,
+                name: "Motorola Moto G Power 5G (XT2315-3)",
+                sku: "MOT-GP5G-XT2315",
+                category: "motorola",
+                price: 249,
+                image: "/home/workdir/artifacts/searched_images/bKFmk.jpg",
+                desc: "Blue • Refurbished • Excellent Battery",
+                stock: 15
+            },
+            {
+                id: 7,
+                name: "Motorola Moto G Stylus 5G (XT2317-2)",
+                sku: "MOT-GST5G-XT2317",
+                category: "motorola",
+                price: 329,
+                image: "/home/workdir/artifacts/searched_images/Uok6E.jpg",
+                desc: "Indigo • Stylus Pen Included • Like New",
+                stock: 7
+            },
+            {
+                id: 8,
+                name: "Motorola Razr 40 Ultra (XT2321-1)",
+                sku: "MOT-RAZR40-XT2321",
+                category: "motorola",
+                price: 699,
+                image: "/home/workdir/artifacts/searched_images/bKFmk.jpg",
+                desc: "Vibrant Foldable Display • Premium Refurbished",
+                stock: 4
+            },
+            {
+                id: 4,
+                name: "Bosch 12V Cordless Drill Kit",
+                sku: "BOS-12V-DRILL-KIT",
+                category: "tools",
+                price: 129,
+                image: "/home/workdir/artifacts/searched_images/zJdxf.jpg",
+                desc: "Factory Reconditioned • Full Kit",
+                stock: 22
+            },
+            {
+                id: 5,
+                name: "iPhone 13 128GB",
+                sku: "IPH-13-128",
+                category: "iphone",
+                price: 499,
+                image: "/home/workdir/artifacts/searched_images/BUZFR.jpg",
+                desc: "Midnight • Great Condition",
+                stock: 9
+            },
+            {
+                id: 6,
+                name: "DeWalt 20V Impact Driver DCF885",
+                sku: "DEW-DCF885-20V",
+                category: "tools",
+                price: 159,
+                image: "/home/workdir/artifacts/searched_images/fJwxD.jpg",
+                desc: "Refurbished • Powerful Performance",
+                stock: 18
+            },
+            {
+                id: 9,
+                name: "DeWalt 20V Max Cordless Drill Kit DCD771",
+                sku: "DEW-DCD771-KIT",
+                category: "tools",
+                price: 229,
+                image: "/home/workdir/artifacts/searched_images/zJdxf.jpg",
+                desc: "2-Battery Kit • Excellent Condition",
+                stock: 14
+            },
+            {
+                id: 10,
+                name: "Milwaukee M18 Fuel Hammer Drill 2997-22",
+                sku: "MIL-2997-22-M18",
+                category: "tools",
+                price: 279,
+                image: "/home/workdir/artifacts/searched_images/zzq7l.jpg",
+                desc: "Refurbished • Brushless Motor",
+                stock: 11
+            },
+            {
+                id: 11,
+                name: "Makita 18V LXT Brushless Impact Driver DTD172",
+                sku: "MAK-DTD172-18V",
+                category: "tools",
+                price: 189,
+                image: "/home/workdir/artifacts/searched_images/zJdxf.jpg",
+                desc: "Compact & Lightweight • Like New",
+                stock: 16
+            },
+            {
+                id: 12,
+                name: "Ryobi 40V Expand-It String Trimmer OLT1832",
+                sku: "RYO-OLT1832-40V",
+                category: "tools",
+                price: 139,
+                image: "/home/workdir/artifacts/searched_images/LSHg0.jpg",
+                desc: "Cordless • Refurbished Attachment",
+                stock: 21
+            },
+            {
+                id: 13,
+                name: "Milwaukee M12 Fuel Ratchet 2553-20",
+                sku: "MIL-2553-20-M12",
+                category: "tools",
+                price: 169,
+                image: "/home/workdir/artifacts/searched_images/zzq7l.jpg",
+                desc: "Compact Design • Pro Performance",
+                stock: 8
+            },
+            {
+                id: 14,
+                name: "Samsung Galaxy S24 Ultra SM-S928U 512GB",
+                sku: "SAM-S24U-512-S928U",
+                category: "samsung",
+                price: 1099,
+                image: "/home/workdir/artifacts/searched_images/WoN20.jpg",
+                desc: "Titanium Gray • Excellent Condition • Unlocked • Galaxy AI",
+                stock: 6
+            },
+            {
+                id: 15,
+                name: "Samsung Galaxy S22 Ultra SM-S908U 256GB",
+                sku: "SAM-S22U-256-S908U",
+                category: "samsung",
+                price: 649,
+                image: "/home/workdir/artifacts/searched_images/Q2J52.jpg",
+                desc: "Green • Refurbished • S Pen Included",
+                stock: 10
+            },
+            {
+                id: 16,
+                name: "Samsung Galaxy Z Fold5 512GB",
+                sku: "SAM-ZFOLD5-512",
+                category: "samsung",
+                price: 1199,
+                image: "/home/workdir/artifacts/searched_images/GE7HD.jpg",
+                desc: "Phantom Black • Foldable Flagship • Like New",
+                stock: 5
+            },
+            {
+                id: 17,
+                name: "iPhone 15 Pro Max A3106 256GB Natural Titanium",
+                sku: "IPH-15PM-256-A3106",
+                category: "iphone",
+                price: 1099,
+                image: "/home/workdir/artifacts/searched_images/Dbcx4.jpg",
+                desc: "Natural Titanium • Excellent Condition • Unlocked • 256GB",
+                stock: 8
+            },
+            {
+                id: 18,
+                name: "iPhone 15 Pro Max A3106 512GB Blue Titanium",
+                sku: "IPH-15PM-512-A3106",
+                category: "iphone",
+                price: 1299,
+                image: "/home/workdir/artifacts/searched_images/KLnKk.jpg",
+                desc: "Blue Titanium • Premium Refurbished • 512GB Storage",
+                stock: 5
+            },
+            {
+                id: 19,
+                name: "iPhone 15 Pro Max A3106 1TB Natural Titanium",
+                sku: "IPH-15PM-1TB-A3106",
+                category: "iphone",
+                price: 1499,
+                image: "/home/workdir/artifacts/searched_images/Dbcx4.jpg",
+                desc: "Natural Titanium • Flagship Storage • Excellent Condition • Unlocked",
+                stock: 3
+            },
+            {
+                id: 20,
+                name: "iPhone 14 Pro 128GB Space Black",
+                sku: "IPH-14P-128-A2650",
+                category: "iphone",
+                price: 649,
+                image: "/home/workdir/artifacts/searched_images/dALsW.jpg",
+                desc: "Space Black • Excellent Condition • Unlocked • A15 Bionic",
+                stock: 14
+            },
+            {
+                id: 21,
+                name: "iPhone 16 Pro Max 256GB Black Titanium",
+                sku: "IPH-16PM-256-A3081",
+                category: "iphone",
+                price: 1199,
+                image: "/home/workdir/artifacts/searched_images/PYjzn.jpg",
+                desc: "Black Titanium • Camera Control • A18 Pro • Like New",
+                stock: 7
+            },
+            {
+                id: 22,
+                name: "iPhone 16 Pro 128GB Desert Titanium",
+                sku: "IPH-16P-128-A3080",
+                category: "iphone",
+                price: 999,
+                image: "/home/workdir/artifacts/searched_images/HvYeK.jpg",
+                desc: "Desert Titanium • Advanced Camera System • Excellent Battery",
+                stock: 9
+            },
+            {
+                id: 23,
+                name: "iPhone 17 Pro Max 512GB",
+                sku: "IPH-17PM-512-A3200",
+                category: "iphone",
+                price: 1399,
+                image: "/home/workdir/artifacts/searched_images/fnKlN.jpg",
+                desc: "Red Titanium Concept • Ultra Slim Design • Next-Gen A19 Pro • 2026 Model",
+                stock: 4
+            },
+            {
+                id: 24,
+                name: "Samsung Galaxy S24 Ultra SM-S928U 1TB Titanium Black",
+                sku: "SAM-S24U-1TB-S928U",
+                category: "samsung",
+                price: 1299,
+                image: "/home/workdir/artifacts/searched_images/xVISs.jpg",
+                desc: "Titanium Black • Premium Refurbished • Galaxy AI • S Pen • Excellent Condition • Unlocked",
+                stock: 5
+            },
+            // Google Pixel Phones
+            {
+                id: 25,
+                name: "Google Pixel 8 Pro 256GB Obsidian",
+                sku: "PIX-8PRO-256-GA",
+                category: "google",
+                price: 699,
+                image: "/home/workdir/artifacts/searched_images/LLrqM.jpg",
+                desc: "Obsidian Black • Tensor G3 • Excellent Camera • Unlocked • Like New",
+                stock: 9
+            },
+            {
+                id: 26,
+                name: "Google Pixel 9 Pro XL 512GB Porcelain",
+                sku: "PIX-9PXL-512-GB",
+                category: "google",
+                price: 1099,
+                image: "/home/workdir/artifacts/searched_images/JGsZP.jpg",
+                desc: "Porcelain White • Tensor G4 • 6.8\" Display • AI Features • Refurbished Premium",
+                stock: 6
+            },
+            {
+                id: 27,
+                name: "Google Pixel 7 Pro 128GB Hazel",
+                sku: "PIX-7PRO-128-HZ",
+                category: "google",
+                price: 449,
+                image: "/home/workdir/artifacts/searched_images/NQzus.jpg",
+                desc: "Hazel Green • 50MP Triple Camera • Smooth 120Hz • Great Battery Life",
+                stock: 11
+            },
+            // New iPads
+            {
+                id: 28,
+                name: "iPad Pro 12.9\" M2 256GB Space Gray",
+                sku: "IPD-PRO129-M2-256",
+                category: "ipad",
+                price: 799,
+                image: "/home/workdir/artifacts/searched_images/xxc9W.jpg",
+                desc: "Refurbished • Liquid Retina XDR • Excellent Condition • Wi-Fi",
+                stock: 7
+            },
+            {
+                id: 29,
+                name: "iPad Air 5th Gen 64GB Starlight",
+                sku: "IPD-AIR5-64-SL",
+                category: "ipad",
+                price: 449,
+                image: "/home/workdir/artifacts/searched_images/TDjTC.jpg",
+                desc: "M1 Chip • Ultra Thin • Like New Condition • Pencil Compatible",
+                stock: 12
+            },
+            // Samsung Tablets
+            {
+                id: 30,
+                name: "Samsung Galaxy Tab S9 Ultra 512GB",
+                sku: "SAM-TABS9U-512",
+                category: "samsung-tablet",
+                price: 899,
+                image: "/home/workdir/artifacts/searched_images/IyAyO.jpg",
+                desc: "14.6\" Dynamic AMOLED • S Pen Included • Premium Refurbished",
+                stock: 5
+            },
+            {
+                id: 31,
+                name: "Samsung Galaxy Tab S8 128GB Graphite",
+                sku: "SAM-TABS8-128-GR",
+                category: "samsung-tablet",
+                price: 399,
+                image: "/home/workdir/artifacts/searched_images/42ZLK.jpg",
+                desc: "Refurbished • 11\" Display • Great for Productivity • Wi-Fi",
+                stock: 9
+            },
+            // Refurbished Apple Watches
+            {
+                id: 32,
+                name: "Apple Watch Ultra 2 49mm Titanium",
+                sku: "APP-WULTRA2-49-TI",
+                category: "apple-watch",
+                price: 679,
+                image: "/home/workdir/artifacts/searched_images/RX42u.jpg",
+                desc: "GPS + Cellular • Black Titanium • Excellent Condition • 1 Year Battery Health",
+                stock: 6
+            },
+            {
+                id: 33,
+                name: "Apple Watch Series 9 41mm Aluminum",
+                sku: "APP-WS9-41-AL",
+                category: "apple-watch",
+                price: 329,
+                image: "/home/workdir/artifacts/searched_images/Bqr3X.jpg",
+                desc: "Starlight Aluminum • GPS • S9 Chip • Like New • Blood Oxygen",
+                stock: 11
+            },
+            {
+                id: 34,
+                name: "Apple Watch SE 2nd Gen 40mm",
+                sku: "APP-WSE2-40-ST",
+                category: "apple-watch",
+                price: 219,
+                image: "/home/workdir/artifacts/searched_images/IWuTj.jpg",
+                desc: "Starlight Aluminum • GPS • Retina Display • Refurbished Premium",
+                stock: 14
+            },
+            {
+                id: 35,
+                name: "Apple Watch Ultra 2 49mm Natural Titanium",
+                sku: "APP-WULTRA2-49-NT",
+                category: "apple-watch",
+                price: 699,
+                image: "/home/workdir/artifacts/searched_images/03avo.jpg",
+                desc: "GPS + Cellular • White Ocean Band • Rugged Titanium Case",
+                stock: 4
+            },
+            // Samsung Galaxy Watches
+            {
+                id: 36,
+                name: "Samsung Galaxy Watch 7 44mm Green",
+                sku: "SAM-GW7-44-GR",
+                category: "samsung-watch",
+                price: 279,
+                image: "/home/workdir/artifacts/searched_images/EGq6o.jpg",
+                desc: "Bluetooth • BioActive Sensor • Sapphire Crystal • Excellent Condition",
+                stock: 8
+            },
+            {
+                id: 37,
+                name: "Samsung Galaxy Watch 6 Classic 47mm Black",
+                sku: "SAM-GW6C-47-BK",
+                category: "samsung-watch",
+                price: 229,
+                image: "/home/workdir/artifacts/searched_images/VLFYQ.jpg",
+                desc: "Rotating Bezel • Premium Stainless Steel • Like New • ECG Support",
+                stock: 6
+            },
+            {
+                id: 38,
+                name: "Samsung Galaxy Watch 7 40mm Silver",
+                sku: "SAM-GW7-40-SL",
+                category: "samsung-watch",
+                price: 259,
+                image: "/home/workdir/artifacts/searched_images/JSyMM.jpg",
+                desc: "Advanced Health Tracking • Galaxy AI • Refurbished Premium",
+                stock: 11
+            },
+            {
+                id: 39,
+                name: "Samsung Galaxy Watch FE 40mm Black",
+                sku: "SAM-GWFE-40-BK",
+                category: "samsung-watch",
+                price: 169,
+                image: "/home/workdir/artifacts/searched_images/Ezwcw.jpg",
+                desc: "Fan Edition • Exynos W920 • 1.2\" AMOLED • Heart Rate & Sleep Tracking • Refurbished Excellent Condition",
+                stock: 13
+            },
+            // New Apple Speakers
+            {
+                id: 40,
+                name: "Apple HomePod 2nd Generation Midnight",
+                sku: "APP-HPOD2-MID",
+                category: "apple-speaker",
+                price: 249,
+                image: "/home/workdir/artifacts/searched_images/ML0Bz.jpg",
+                desc: "Spatial Audio • Room-filling sound • Siri Smart Speaker • Excellent Condition • Refurbished",
+                stock: 9
+            },
+            {
+                id: 41,
+                name: "Apple HomePod mini Blue",
+                sku: "APP-HPMINI-BLUE",
+                category: "apple-speaker",
+                price: 79,
+                image: "/home/workdir/artifacts/searched_images/ML0Bz.jpg",
+                desc: "Compact Smart Speaker • 360° Audio • Touch Control • Siri • Like New",
+                stock: 15
+            },
+            {
+                id: 42,
+                name: "Apple HomePod mini White",
+                sku: "APP-HPMINI-WHT",
+                category: "apple-speaker",
+                price: 79,
+                image: "/home/workdir/artifacts/searched_images/ML0Bz.jpg",
+                desc: "Immersive Sound • Multi-Room Audio • Refurbished Premium",
+                stock: 11
+            },
+            // New Apple TV Devices
+            {
+                id: 43,
+                name: "Apple TV 4K 3rd Gen 128GB Wi-Fi",
+                sku: "APTV-4K3-128-WF",
+                category: "apple-tv",
+                price: 129,
+                image: "/home/workdir/artifacts/searched_images/UYs9c.jpg",
+                desc: "HDR10+ • Dolby Vision • A15 Bionic • Refurbished Excellent Condition",
+                stock: 8
+            },
+            {
+                id: 44,
+                name: "Apple TV 4K 2nd Gen 64GB Wi-Fi + Ethernet",
+                sku: "APTV-4K2-64-ETH",
+                category: "apple-tv",
+                price: 99,
+                image: "/home/workdir/artifacts/searched_images/MGH7h.jpg",
+                desc: "4K HDR Streaming • Siri Remote • Premium Refurbished",
+                stock: 12
+            },
+            {
+                id: 45,
+                name: "Apple TV HD 32GB",
+                sku: "APTV-HD-32",
+                category: "apple-tv",
+                price: 59,
+                image: "/home/workdir/artifacts/searched_images/UYs9c.jpg",
+                desc: "1080p Streaming • Compact Design • Like New Condition",
+                stock: 15
+            },
+            // Additional Google Pixel Phones
+            {
+                id: 46,
+                name: "Google Pixel 9 Pro 256GB Obsidian",
+                sku: "PIX-9PRO-256-OB",
+                category: "google",
+                price: 899,
+                image: "/home/workdir/artifacts/searched_images/KI9aS.jpg",
+                desc: "Obsidian Black • Tensor G4 • Advanced AI • Excellent Camera • Unlocked",
+                stock: 7
+            },
+            {
+                id: 47,
+                name: "Google Pixel 9 Pro XL 512GB Hazel",
+                sku: "PIX-9PXL-512-HZ",
+                category: "google",
+                price: 1099,
+                image: "/home/workdir/artifacts/searched_images/Zvegu.jpg",
+                desc: "Hazel Green • Largest Display • Pro Camera System • Premium Refurbished",
+                stock: 5
+            },
+            {
+                id: 48,
+                name: "Google Pixel 8 128GB Rose",
+                sku: "PIX-8-128-RO",
+                category: "google",
+                price: 549,
+                image: "/home/workdir/artifacts/searched_images/W9muf.jpg",
+                desc: "Rose Gold • Tensor G3 • Compact Flagship • Great Battery • Like New",
+                stock: 10
+            },
+            {
+                id: 49,
+                name: "Google Pixel 7a 128GB Coral",
+                sku: "PIX-7A-128-CO",
+                category: "google",
+                price: 349,
+                image: "/home/workdir/artifacts/searched_images/sBcQC.jpg",
+                desc: "Coral Pink • Affordable Excellence • 64MP Camera • IP67 Rated • Refurbished",
+                stock: 13
+            },
+            // New Google Nest Devices
+            {
+                id: 50,
+                name: "Google Nest Hub 2nd Gen",
+                sku: "GNH-HUB2-2ND",
+                category: "google-nest",
+                price: 89,
+                image: "/home/workdir/artifacts/searched_images/SsQbm.jpg",
+                desc: "7\" Smart Display • Sleep Sensing • Google Assistant • Premium Refurbished",
+                stock: 12
+            },
+            {
+                id: 51,
+                name: "Google Nest Mini 2nd Gen",
+                sku: "GNM-MINI2-CHAR",
+                category: "google-nest",
+                price: 49,
+                image: "/home/workdir/artifacts/searched_images/4tD1w.jpg",
+                desc: "Chalk White • Improved Sound • Hands-Free Google Assistant • Like New",
+                stock: 18
+            },
+            {
+                id: 52,
+                name: "Google Nest Doorbell (Battery)",
+                sku: "GND-BATT-WHT",
+                category: "google-nest",
+                price: 149,
+                image: "/home/workdir/artifacts/searched_images/1SDYt.jpg",
+                desc: "Video Doorbell • 1080p HDR • Night Vision • Motion Alerts • Refurbished",
+                stock: 7
+            }
+        ];
+
+        let cart = [];
+
+        function renderProducts(filteredProducts) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            filteredProducts.forEach(product => {
+                const card = `
+                    <div class="product-card glass bg-zinc-900/80 border border-white/10 rounded-3xl overflow-hidden cursor-pointer group super-hover premium-glow" onclick="showProduct(${product.id})">
+                        <div class="h-64 bg-zinc-950 flex items-center justify-center p-8 relative overflow-hidden product-image-container">
+                            <img src="${product.image}" class="max-h-full object-contain" alt="${product.name}">
+                            ${product.stock <= 5 ? `<div class="absolute top-4 right-4 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse">Low Stock</div>` : ''}
+                        </div>
+                        <div class="p-6">
+                            <div class="text-emerald-400 text-xs font-medium mb-2 tracking-widest">${product.category.toUpperCase()} • ${product.sku}</div>
+                            <h3 class="font-semibold text-xl mb-3 leading-tight group-hover:text-emerald-400 transition-colors">${product.name}</h3>
+                            <p class="text-zinc-400 text-sm mb-5 line-clamp-2">${product.desc}</p>
+                            <div class="flex justify-between items-end">
+                                <div>
+                                    <span class="text-4xl font-bold text-white">$${product.price}</span>
+                                </div>
+                                <span class="text-xs px-4 py-1.5 bg-zinc-800/80 rounded-2xl ${product.stock > 5 ? 'text-emerald-400' : 'text-amber-400'} font-medium">
+                                    ${product.stock} left
+                                </span>
+                            </div>
+                            <div class="flex justify-end mt-6">
+                                <button onclick="event.stopImmediatePropagation(); addToCart(${product.id});" 
+                                        class="shine-btn bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 px-8 py-3 rounded-2xl text-sm font-semibold shadow-lg shadow-emerald-500/30 transition-all active:scale-95">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        function showProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <div class="grid md:grid-cols-2 gap-10">
+                    <div class="relative">
+                        <!-- 3D Model Viewer -->
+                        <model-viewer id="model-viewer" 
+                            src="https://modelviewer.dev/assets/ShopifyModels/Astronaut.glb" 
+                            alt="${product.name}"
+                            auto-rotate 
+                            camera-controls 
+                            shadow-intensity="1"
+                            environment-intensity="0.8"
+                            style="width: 100%; height: 380px; background-color: #18181b;"
+                            class="rounded-2xl overflow-hidden border border-zinc-700">
+                        </model-viewer>
+                        <div class="absolute top-3 left-3 bg-black/70 text-xs px-3 py-1 rounded-full flex items-center gap-2">
+                            <span class="text-emerald-400">◉</span> 3D Interactive Viewer
+                        </div>
+                        <p class="text-center text-xs text-zinc-500 mt-2">Drag to rotate • Scroll to zoom</p>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold mb-3">${product.name}</h2>
+                        <div class="text-emerald-400 text-sm mb-2">SKU: ${product.sku}</div>
+                        <div class="text-emerald-400 text-xl font-semibold mb-6">$${product.price}</div>
+                        <div class="mb-4">
+                            <span class="inline-flex items-center px-4 py-1 bg-zinc-800 rounded-full text-sm ${product.stock > 5 ? 'text-emerald-400' : 'text-amber-400'}">
+                                <i class="fas fa-box mr-2"></i> ${product.stock} units in stock
+                            </span>
+                        </div>
+                        <p class="text-zinc-400 mb-8">${product.desc}. Comes with charger, 1-year warranty, and certified quality assurance.</p>
+                        <div class="flex gap-4">
+                            <button onclick="addToCart(${product.id}); closeModal()" 
+                                    class="flex-1 bg-emerald-500 hover:bg-emerald-600 py-4 rounded-2xl font-semibold">Add to Cart</button>
+                            <button onclick="closeModal()" 
+                                    class="flex-1 border border-zinc-600 hover:bg-zinc-800 py-4 rounded-2xl font-semibold">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product || (product.stock || 0) <= 0) {
+                alert("Sorry, this item is out of stock!");
+                return;
+            }
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity = (existing.quantity || 1) + 1;
+            } else {
+                cart.push({...product, quantity: 1});
+            }
+            // Decrement stock for demo
+            product.stock = Math.max(0, (product.stock || 0) - 1);
+            updateCartCount();
+            // Toast
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-6 right-6 bg-emerald-600 text-white px-8 py-4 rounded-2xl shadow-xl flex items-center gap-3';
+            toast.innerHTML = `✅ ${product.name} added to cart`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function updateCartCount() {
+            let count = 0;
+            cart.forEach(item => count += item.quantity || 1);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function showCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const itemsContainer = document.getElementById('cart-items');
+            itemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `<div class="text-center py-20 text-zinc-400">Your cart is empty</div>`;
+            } else {
+                let total = 0;
+                cart.forEach((item, index) => {
+                    const qty = item.quantity || 1;
+                    const itemTotal = item.price * qty;
+                    total += itemTotal;
+                    itemsContainer.innerHTML += `
+                        <div class="cart-item flex gap-4 mb-8 bg-zinc-800 p-4 rounded-2xl">
+                            <img src="${item.image}" class="w-20 h-20 object-contain bg-zinc-900 rounded-xl">
+                            <div class="flex-1">
+                                <div class="font-medium">${item.name}</div>
+                                <div class="text-emerald-400">$${item.price} × ${qty}</div>
+                                <div class="text-sm text-zinc-400 mt-1">$${itemTotal}</div>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-red-400 text-xl">×</button>
+                        </div>
+                    `;
+                });
+                document.getElementById('cart-total').textContent = '$' + total;
+            }
+            sidebar.classList.remove('hidden');
+            setTimeout(() => sidebar.style.transform = 'translateX(0)', 10);
+        }
+
+        function hideCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.style.transform = 'translateX(100%)';
+            setTimeout(() => sidebar.classList.add('hidden'), 300);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            showCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            alert("🎉 Thank you for your purchase! This is a demo - order has been recorded. Stock levels updated.");
+            launchConfetti();
+            // Simulate stock reduction already handled in addToCart
+            cart = [];
+            updateCartCount();
+            hideCart();
+        }
+
+        // Enhanced Confetti
+        function launchConfetti() {
+            const container = document.createElement('div');
+            container.id = 'confetti-container';
+            document.body.appendChild(container);
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.background = `hsl(${Math.random()*360}, 100%, 70%)`;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                confetti.style.opacity = Math.random() + 0.5;
+                confetti.style.transform = `rotate(${Math.random()*360}deg)`;
+                container.appendChild(confetti);
+                
+                const duration = Math.random() * 3 + 2;
+                confetti.animate([
+                    { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random()*2000}deg)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)'
+                });
+                
+                setTimeout(() => confetti.remove(), duration * 1000 + 100);
+            }
+            
+            setTimeout(() => container.remove(), 5000);
+        }
+
+        // Scroll-triggered animations with Intersection Observer
+        function initScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.transitionDelay = `${index * 50}ms`;
+                        entry.target.classList.add('animate-fade-in', 'super-hover');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.product-card, .category-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        function filterCategory(cat) {
+            const filtered = cat === 'all' ? products : products.filter(p => p.category === cat);
+            renderProducts(filtered);
+            document.getElementById('shop-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            if (!query) {
+                renderProducts(products);
+                return;
+            }
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.desc.toLowerCase().includes(query) ||
+                (p.sku && p.sku.toLowerCase().includes(query))
+            );
+            renderProducts(filtered);
+        }
+
+        function showAdminLogin() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function hideAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function loginAdmin() {
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            if (username === 'admin' && password === 'admin123') {
+                hideAdminModal();
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                switchTab(0); // Default to Sales tab
+            } else {
+                alert("Invalid credentials. Try admin / admin123");
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-dashboard').classList.add('hidden');
+        }
+
+        function renderSalesData() {
+            // Mock sales data
+            document.getElementById('today-sales').textContent = '$' + Math.floor(Math.random()*3000 + 1800);
+            document.getElementById('total-orders').textContent = Math.floor(Math.random()*200 + 80);
+            
+            const salesHTML = `
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-zinc-700">
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Order ID</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Customer</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Items</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Amount</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-zinc-300">
+                        <tr class="border-b border-zinc-800">
+                            <td class="py-6 px-8">#REF-9382</td>
+                            <td class="py-6 px-8">Sarah Chen</td>
+                            <td class="py-6 px-8">iPhone 14 Pro</td>
+                            <td class="py-6 px-8 font-medium">$799</td>
+                            <td class="py-6 px-8 text-zinc-400">Today</td>
+                        </tr>
+                        <tr class="border-b border-zinc-800">
+                            <td class="py-6 px-8">#REF-9381</td>
+                            <td class="py-6 px-8">Mike Rodriguez</td>
+                            <td class="py-6 px-8">Bosch Drill + Moto G</td>
+                            <td class="py-6 px-8 font-medium">$378</td>
+                            <td class="py-6 px-8 text-zinc-400">Yesterday</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('sales-table').innerHTML = salesHTML;
+        }
+
+        function renderInventory() {
+            let html = `
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-zinc-700">
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Product</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">SKU</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Category</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Price</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Current Stock</th>
+                            <th class="text-left py-6 px-8 font-medium text-zinc-400">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-zinc-300">
+            `;
+            
+            products.forEach((product, index) => {
+                html += `
+                    <tr class="border-b border-zinc-800">
+                        <td class="py-6 px-8 font-medium">${product.name}</td>
+                        <td class="py-6 px-8 font-mono text-emerald-400 text-sm">${product.sku}</td>
+                        <td class="py-6 px-8">${product.category.toUpperCase()}</td>
+                        <td class="py-6 px-8">$${product.price}</td>
+                        <td class="py-6 px-8">
+                            <span id="stock-${product.id}" class="inline-block px-4 py-1 rounded-full ${product.stock > 5 ? 'bg-emerald-900 text-emerald-400' : 'bg-amber-900 text-amber-400'}">
+                                ${product.stock}
+                            </span>
+                        </td>
+                        <td class="py-6 px-8">
+                            <button onclick="updateStock(${product.id}, -1)" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm mr-2">-</button>
+                            <button onclick="updateStock(${product.id}, 1)" class="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl text-sm">+</button>
+                            <input type="number" id="stock-input-${product.id}" value="${product.stock}" 
+                                   class="w-20 mx-2 bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-center">
+                            <button onclick="setStock(${product.id})" 
+                                    class="bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-xl text-sm">Update</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `</tbody></table>`;
+            document.getElementById('inventory-table').innerHTML = html;
+        }
+
+        function updateStock(id, delta) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                product.stock = Math.max(0, (product.stock || 0) + delta);
+                renderInventory();
+            }
+        }
+
+        function setStock(id) {
+            const product = products.find(p => p.id === id);
+            const input = document.getElementById(`stock-input-${id}`);
+            if (product && input) {
+                const newStock = parseInt(input.value);
+                if (!isNaN(newStock)) {
+                    product.stock = Math.max(0, newStock);
+                    renderInventory();
+                }
+            }
+        }
+
+        function switchTab(tabIndex) {
+            const salesContent = document.getElementById('sales-content');
+            const inventoryContent = document.getElementById('inventory-content');
+            const tabSales = document.getElementById('tab-sales');
+            const tabInventory = document.getElementById('tab-inventory');
+            
+            if (tabIndex === 0) {
+                salesContent.classList.remove('hidden');
+                inventoryContent.classList.add('hidden');
+                tabSales.classList.add('border-b-2', 'border-emerald-500', 'text-white');
+                tabInventory.classList.remove('border-b-2', 'border-emerald-500', 'text-white');
+                tabInventory.classList.add('text-zinc-400');
+                renderSalesData();
+            } else {
+                salesContent.classList.add('hidden');
+                inventoryContent.classList.remove('hidden');
+                tabSales.classList.remove('border-b-2', 'border-emerald-500', 'text-white');
+                tabInventory.classList.add('border-b-2', 'border-emerald-500', 'text-white');
+                renderInventory();
+            }
+        }
+
+        function navigateTo(section) {
+            if (section === 'shop') {
+                renderProducts(products);
+                document.getElementById('shop-section').scrollIntoView({ behavior: 'smooth' });
+            } else if (section === 'categories') {
+                document.getElementById('categories-section').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Enhanced Scroll Animations
+        function animateOnScroll() {
+            const cards = document.querySelectorAll('.product-card');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationDelay = `${index * 0.05}s`;
+                        entry.target.classList.add('animate-fade-in');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            cards.forEach(card => observer.observe(card));
+        }
+
+        // Confetti on checkout
+        function launchConfetti() {
+            const colors = ['#10b981', '#34d399', '#6ee7b7'];
+            for (let i = 0; i < 80; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'fixed text-2xl pointer-events-none';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-50px';
+                confetti.style.transition = 'all 3s cubic-bezier(0.25, 0.1, 0.25, 1)';
+                confetti.textContent = ['🎉', '📱', '🔧'][Math.floor(Math.random()*3)];
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.style.transform = `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 800 - 400}deg)`;
+                    confetti.style.opacity = '0';
+                }, 50);
+                
+                setTimeout(() => confetti.remove(), 3500);
+            }
+        }
+
+        // Initialize Super Animations
+        window.onload = function() {
+            renderProducts(products);
+            updateCartCount();
+            setTimeout(() => {
+                initScrollAnimations();
+                animateOnScroll();
+            }, 300);
+            
+            // Keyboard shortcut for confetti demo
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'c' && e.ctrlKey) {
+                    launchConfetti();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
